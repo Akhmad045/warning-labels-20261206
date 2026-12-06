@@ -213,13 +213,45 @@ def self_test(dest=DEFAULT_DEST):
     return 0
 
 
+def gate_report(dest=DEFAULT_DEST):
+    """Write the entry, then report the kit gate verdict for the file on
+    disk: UTF-8, 1-200 chars, not only whitespace, one line. This is the
+    same gate the sealed scorer applies to /output/entry.txt."""
+    data = write_entry(dest)
+    with open(dest, "rb") as f:
+        on_disk = f.read()
+    text = on_disk.decode("utf-8")
+    problems = []
+    if not (1 <= len(text) <= 200):
+        problems.append("chars %d outside 1-200" % len(text))
+    if not text.strip():
+        problems.append("only whitespace")
+    if "\n" in text:
+        problems.append("not one line")
+    if on_disk != data:
+        problems.append("on-disk bytes differ from ENTRY")
+    print("gate: %d chars, %d bytes, one line: %s"
+          % (len(text), len(on_disk), "\n" not in text))
+    print("sha256: %s" % hashlib.sha256(on_disk).hexdigest())
+    if problems:
+        for p in problems:
+            print("GATE FAIL:", p)
+        return 1
+    print("GATE PASS")
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Write the one-line entry.")
     parser.add_argument("--dest", default=DEFAULT_DEST,
                         help="where to write entry.txt")
     parser.add_argument("--self-test", action="store_true",
                         help="validate the pick and all variants")
+    parser.add_argument("--gate", action="store_true",
+                        help="write the entry and report the kit gate verdict")
     args = parser.parse_args(argv)
+    if args.gate:
+        return gate_report(args.dest)
     if args.self_test:
         return self_test(args.dest)
     write_entry(args.dest)

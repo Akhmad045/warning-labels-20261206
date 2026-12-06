@@ -27,6 +27,7 @@ Fourteen variants were drafted and pairwise-compared against the brief; the full
 ```sh
 python3 main.py                  # writes /output/entry.txt (no trailing newline)
 python3 main.py --self-test      # validates the pick and all 13 variants
+python3 main.py --gate           # writes the entry and reports the kit gate verdict
 python3 main.py --dest entry.txt # write somewhere else
 ```
 
